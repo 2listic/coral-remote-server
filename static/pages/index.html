@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Coral Remote Server</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar flex justify-between items-center">
+                <a href="/" class="nav-brand">Coral Remote Server</a>
+                
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link active">Dashboard</a></li>
+                    <li><a href="/profile" class="nav-link auth-link">Profile</a></li>
+                    <li class="user-menu auth-link">
+                        <div class="user-avatar">U</div>
+                        <div class="dropdown">
+                            <div class="user-info">
+                                <div class="user-name">Loading...</div>
+                                <div class="user-email">Loading...</div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="/profile" class="dropdown-item">Profile</a>
+                            <a href="#" class="dropdown-item" id="logoutBtn">Logout</a>
+                        </div>
+                    </li>
+                    <li><a href="/login" class="nav-link guest-link">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="page-title">My Projects</h1>
+                    <p class="page-subtitle">Manage your projects and collaborate with team members</p>
+                </div>
+                <button class="btn btn-primary" onclick="showCreateProjectModal()">
+                    <span>+</span> New Project
+                </button>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="projectSearch" 
+                    class="search-input" 
+                    placeholder="Search projects by name or owner..."
+                    onkeyup="searchProjects()"
+                >
+            </div>
+
+            <!-- Projects Grid -->
+            <div id="projectsContainer" class="projects-grid">
+                <!-- Projects will be loaded here -->
+                <div class="loading-spinner">
+                    <div class="loading"></div>
+                    <p>Loading projects...</p>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-icon">📁</div>
+                <h2 class="empty-state-title">No projects yet</h2>
+                <p class="empty-state-text">Create your first project to get started with collaboration.</p>
+                <button class="btn btn-primary" onclick="showCreateProjectModal()">
+                    Create Your First Project
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Project Modal -->
+    <div id="createProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Project</h3>
+                <button class="modal-close" onclick="closeCreateProjectModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="createProjectForm">
+                    <div class="form-group">
+                        <label for="projectName" class="form-label">Project Name *</label>
+                        <input 
+                            type="text" 
+                            id="projectName" 
+                            name="name" 
+                            class="form-input" 
+                            placeholder="Enter project name"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="projectDescription" class="form-label">Description</label>
+                        <textarea 
+                            id="projectDescription" 
+                            name="description" 
+                            class="form-input form-textarea" 
+                            placeholder="Enter project description (optional)"
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeCreateProjectModal()">Cancel</button>
+                <button class="btn btn-primary" id="createProjectBtn" onclick="createProject()">
+                    Create Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/projects.js"></script>
+    
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            console.log('Dashboard auth check');
+            const authResult = auth.requireAuth();
+            console.log('Auth result:', authResult);
+            
+            if (!authResult) {
+                return;
+            }
+
+            // Load projects
+            loadProjects();
+        });
+
+        // Show create project modal
+        function showCreateProjectModal() {
+            document.getElementById('createProjectModal').classList.add('active');
+            document.getElementById('projectName').focus();
+        }
+
+        // Close create project modal
+        function closeCreateProjectModal() {
+            document.getElementById('createProjectModal').classList.remove('active');
+            document.getElementById('createProjectForm').reset();
+            clearFormErrors(document.getElementById('createProjectForm'));
+        }
+
+        // Create project
+        async function createProject() {
+            const form = document.getElementById('createProjectForm');
+            const errors = validateForm(form);
+            
+            if (errors.length > 0) {
+                displayFormErrors(form, errors);
+                return;
+            }
+
+            const formData = new FormData(form);
+            const projectData = {
+                name: formData.get('name'),
+                description: formData.get('description') || ''
+            };
+
+            try {
+                showLoading(document.getElementById('createProjectBtn'), 'Creating...');
+                
+                const response = await api.post('/projects', projectData);
+                
+                showAlert('Project created successfully!', 'success');
+                closeCreateProjectModal();
+                
+                // Reload projects
+                loadProjects();
+
+            } catch (error) {
+                handleApiError(error, 'project creation');
+            } finally {
+                hideLoading(document.getElementById('createProjectBtn'));
+            }
+        }
+
+        // Initialize search functionality
+        document.getElementById('projectSearch').addEventListener('input', function() {
+            if (window.searchProjects) {
+                window.searchProjects(this.value.toLowerCase());
+            }
+        });
+
+        // Load projects
+        async function loadProjects() {
+            try {
+                console.log('Loading projects...');
+                const response = await api.get('/projects');
+                console.log('Projects loaded:', response);
+                displayProjects(response);
+
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+                handleApiError(error, 'loading projects');
+                document.getElementById('projectsContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h2 class="empty-state-title">Failed to load projects</h2>
+                        <p class="empty-state-text">Please refresh the page to try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display projects
+        function displayProjects(projects) {
+            console.log('Displaying projects:', projects);
+            const container = document.getElementById('projectsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            // Handle case where projects might be wrapped in an object
+            let projectsArray = projects;
+            if (projects && typeof projects === 'object' && !Array.isArray(projects)) {
+                projectsArray = projects.projects || projects;
+            }
+
+            if (!projectsArray || projectsArray.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            container.innerHTML = projectsArray.map(project => `
+                <div class="card project-card" onclick="openProject(${project.id})">
+                    <div class="card-body">
+                        <h3 class="project-title">${escapeHtml(project.name)}</h3>
+                        <p class="project-description">
+                            ${escapeHtml(truncateText(project.description || 'No description', 120))}
+                        </p>
+                        <div class="project-meta">
+                            <span class="project-owner">
+                                Owner: ${escapeHtml(project.owner ? project.owner.username : 'Unknown')}
+                            </span>
+                            ${project.owner_id !== auth.getUser().id ? 
+                                '<span class="project-badge shared">Shared</span>' : 
+                                '<span class="project-badge">Owner</span>'
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-secondary">
+                            Updated ${formatDate(project.updated_at)}
+                        </small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open project detail page
+        function openProject(projectId) {
+            window.location.href = `/project/${projectId}`;
+        }
+
+        // Handle modal close on background click
+        document.getElementById('createProjectModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCreateProjectModal();
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('createProjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            createProject();
+        });
+    </script>
+</body>
+</html>

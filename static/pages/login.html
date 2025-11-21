@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Coral Remote Server</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8">
+            <!-- Header -->
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-gray-900">Coral Remote Server</h1>
+                <p class="mt-2 text-gray-600">Manage your projects and collaborate with others</p>
+            </div>
+
+             <!-- Login/Register Container -->
+             <div class="card">
+                 <div class="card-body">
+                     <!-- Login Form -->
+                     <div id="loginPanel">
+                         <h2 class="text-xl font-semibold mb-4">Sign In</h2>
+                         <form id="loginForm" class="form">
+                             <div class="form-group">
+                                 <label for="loginUsername" class="form-label">Username</label>
+                                 <input
+                                     type="text"
+                                     id="loginUsername"
+                                     name="username"
+                                     class="form-input"
+                                     placeholder="Enter your username"
+                                     required
+                                 >
+                             </div>
+
+                             <div class="form-group">
+                                 <label for="loginPassword" class="form-label">Password</label>
+                                 <input
+                                     type="password"
+                                     id="loginPassword"
+                                     name="password"
+                                     class="form-input"
+                                     placeholder="Enter your password"
+                                     required
+                                 >
+                             </div>
+                         </form>
+
+                         <button type="submit" form="loginForm" id="loginBtn" class="btn btn-primary btn-block auth-btn">
+                             Sign In
+                         </button>
+
+                         <p class="mt-4 text-center">
+                             Don't have an account?
+                             <a href="#" id="showRegister" class="text-blue-600 hover:text-blue-800">Sign up</a>
+                         </p>
+                     </div>
+
+                     <!-- Registration Form -->
+                     <div id="registerPanel" class="hidden">
+                         <h2 class="text-xl font-semibold mb-4">Sign Up</h2>
+                         <form id="registerForm" class="form">
+                             <div class="form-group">
+                                 <label for="registerUsername" class="form-label">Username</label>
+                                 <input
+                                     type="text"
+                                     id="registerUsername"
+                                     name="username"
+                                     class="form-input"
+                                     placeholder="Choose a username"
+                                     required
+                                     minlength="3"
+                                     maxlength="50"
+                                 >
+                             </div>
+
+                             <div class="form-group">
+                                 <label for="registerEmail" class="form-label">Email</label>
+                                 <input
+                                     type="email"
+                                     id="registerEmail"
+                                     name="email"
+                                     class="form-input"
+                                     placeholder="Enter your email address"
+                                     required
+                                 >
+                             </div>
+
+                             <div class="form-group">
+                                 <label for="registerPassword" class="form-label">Password</label>
+                                 <input
+                                     type="password"
+                                     id="registerPassword"
+                                     name="password"
+                                     class="form-input"
+                                     placeholder="Choose a password"
+                                     required
+                                     minlength="6"
+                                 >
+                             </div>
+
+                             <div class="form-group">
+                                 <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                 <input
+                                     type="password"
+                                     id="confirmPassword"
+                                     name="confirmPassword"
+                                     class="form-input"
+                                     placeholder="Confirm your password"
+                                     required
+                                     minlength="6"
+                                 >
+                             </div>
+                         </form>
+
+                         <button type="submit" form="registerForm" id="registerBtn" class="btn btn-primary btn-block auth-btn">
+                             Sign Up
+                         </button>
+
+                         <p class="mt-4 text-center">
+                             Already have an account?
+                             <a href="#" id="showLogin" class="text-blue-600 hover:text-blue-800">Sign in</a>
+                         </p>
+                     </div>
+                 </div>
+             </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    
+    <script>
+        // Toggle between login and register forms
+        function showPanel(panel) {
+            const loginPanel = document.getElementById('loginPanel');
+            const registerPanel = document.getElementById('registerPanel');
+
+            if (panel === 'login') {
+                loginPanel.classList.remove('hidden');
+                registerPanel.classList.add('hidden');
+            } else {
+                registerPanel.classList.remove('hidden');
+                loginPanel.classList.add('hidden');
+            }
+        }
+
+        // Check if user is already authenticated
+        document.addEventListener('DOMContentLoaded', function() {
+            // Only redirect if we have a valid token and user data
+            const isAuth = auth.isAuthenticated();
+            const user = auth.getUser();
+            console.log('Login page auth check:', { isAuth, user });
+
+            if (isAuth && user) {
+                console.log('User already authenticated, redirecting to dashboard');
+                window.location.href = '/';
+                return;
+            }
+
+            // Add event listeners for toggling forms
+            document.getElementById('showRegister').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPanel('register');
+            });
+
+            document.getElementById('showLogin').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPanel('login');
+            });
+
+            // Show appropriate panel based on URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab === 'register') {
+                showPanel('register');
+            }
+        });
+    </script>
+</body>
+</html>

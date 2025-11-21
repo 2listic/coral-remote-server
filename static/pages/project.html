@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Detail - Coral Remote Server</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar flex justify-between items-center">
+                <a href="/" class="nav-brand">Coral Remote Server</a>
+                
+                <ul class="nav-menu">
+                    <li><a href="/" class="nav-link">Dashboard</a></li>
+                    <li><a href="/profile" class="nav-link auth-link">Profile</a></li>
+                    <li class="user-menu auth-link">
+                        <div class="user-avatar">U</div>
+                        <div class="dropdown">
+                            <div class="user-info">
+                                <div class="user-name">Loading...</div>
+                                <div class="user-email">Loading...</div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="/profile" class="dropdown-item">Profile</a>
+                            <a href="#" class="dropdown-item" id="logoutBtn">Logout</a>
+                        </div>
+                    </li>
+                    <li><a href="/login" class="nav-link guest-link">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="mb-4">
+                <a href="/" class="text-secondary">← Back to Dashboard</a>
+            </nav>
+
+            <!-- Project Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="page-title" id="projectTitle">Loading...</h1>
+                    <p class="page-subtitle" id="projectOwner">Loading...</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="btn btn-outline" id="editProjectBtn" onclick="showEditProjectModal()">
+                        Edit Project
+                    </button>
+                    <button class="btn btn-danger" id="deleteProjectBtn" onclick="confirmDeleteProject()">
+                        Delete Project
+                    </button>
+                </div>
+            </div>
+
+            <!-- Project Info Card -->
+            <div class="card mb-6">
+                <div class="card-header">
+                    <h2 class="card-title">Project Information</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <p id="projectDescription">Loading...</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Created</label>
+                        <p id="projectCreated">Loading...</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Updated</label>
+                        <p id="projectUpdated">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sharing Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="flex justify-between items-center">
+                        <h2 class="card-title">Project Sharing</h2>
+                        <button class="btn btn-primary btn-sm" id="shareProjectBtn" onclick="showShareModal()">
+                            Share with User
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="sharedUsersContainer">
+                        <!-- Shared users will be loaded here -->
+                        <div class="loading-spinner">
+                            <div class="loading"></div>
+                            <p>Loading shared users...</p>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="noSharedUsers" class="empty-state hidden">
+                        <div class="empty-state-icon">👥</div>
+                        <h3 class="empty-state-title">No shared users</h3>
+                        <p class="empty-state-text">Share this project with team members to collaborate.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Edit Project Modal -->
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Project</h3>
+                <button class="modal-close" onclick="closeEditProjectModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editProjectForm">
+                    <div class="form-group">
+                        <label for="editProjectName" class="form-label">Project Name *</label>
+                        <input 
+                            type="text" 
+                            id="editProjectName" 
+                            name="name" 
+                            class="form-input" 
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="editProjectDescription" class="form-label">Description</label>
+                        <textarea 
+                            id="editProjectDescription" 
+                            name="description" 
+                            class="form-input form-textarea" 
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeEditProjectModal()">Cancel</button>
+                <button class="btn btn-primary" id="updateProjectBtn" onclick="updateProject()">
+                    Update Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Project Modal -->
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Share Project</h3>
+                <button class="modal-close" onclick="closeShareModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="shareForm">
+                    <div class="form-group">
+                        <label for="userSearch" class="form-label">Search Users</label>
+                        <input 
+                            type="text" 
+                            id="userSearch" 
+                            class="form-input" 
+                            placeholder="Type username or email to search..."
+                            onkeyup="handleShareUserSearch()"
+                        >
+                        <div id="userSearchResults" class="user-search-results hidden"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="permissionLevel" class="form-label">Permission Level</label>
+                        <select id="permissionLevel" name="permission_level" class="form-input form-select">
+                            <option value="read">Read Only</option>
+                            <option value="write">Read & Write</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Selected User:</label>
+                        <div id="selectedUser" class="text-secondary">No user selected</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeShareModal()">Cancel</button>
+                <button class="btn btn-primary" id="shareBtn" onclick="shareProject()" disabled>
+                    Share Project
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/projects.js"></script>
+    <script src="/static/js/sharing.js"></script>
+    
+    <script>
+        let currentProject = null;
+        let selectedUserId = null;
+
+        // Initialize project page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!auth.requireAuth()) {
+                return;
+            }
+
+            // Get project ID from URL
+            const projectId = window.location.pathname.split('/').pop();
+            if (!projectId || isNaN(projectId)) {
+                showAlert('Invalid project ID', 'error');
+                window.location.href = '/';
+                return;
+            }
+
+            loadProject(projectId);
+        });
+
+        // Load project details
+        async function loadProject(projectId) {
+            try {
+                const response = await api.get(`/projects/${projectId}`);
+                currentProject = response;
+                displayProject(response);
+                loadSharedUsers(projectId);
+
+            } catch (error) {
+                handleApiError(error, 'loading project');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            }
+        }
+
+        // Display project details
+        function displayProject(project) {
+            document.getElementById('projectTitle').textContent = project.name;
+            document.getElementById('projectOwner').textContent = `Owner: ${project.owner ? project.owner.username : 'Unknown'}`;
+            document.getElementById('projectDescription').textContent = project.description || 'No description';
+            document.getElementById('projectCreated').textContent = formatDate(project.created_at);
+            document.getElementById('projectUpdated').textContent = formatDate(project.updated_at);
+
+            // Show/hide owner-only buttons
+            const isOwner = project.owner_id === auth.getUser().id;
+            document.getElementById('editProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
+            document.getElementById('deleteProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
+            document.getElementById('shareProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
+        }
+
+        // Load shared users
+        async function loadSharedUsers(projectId) {
+            try {
+                const response = await api.get(`/projects/${projectId}/shares`);
+                displaySharedUsers(response.shared_users || []);
+
+            } catch (error) {
+                handleApiError(error, 'loading shared users');
+                document.getElementById('sharedUsersContainer').innerHTML = `
+                    <div class="alert alert-error">
+                        Failed to load shared users. Please refresh the page.
+                    </div>
+                `;
+            }
+        }
+
+        // Display shared users
+        function displaySharedUsers(users) {
+            const container = document.getElementById('sharedUsersContainer');
+            const emptyState = document.getElementById('noSharedUsers');
+
+            if (users.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            container.innerHTML = users.map(user => `
+                <div class="flex justify-between items-center p-3 border rounded mb-2">
+                    <div>
+                        <div class="font-medium">${escapeHtml(user.username)}</div>
+                        <div class="text-sm text-secondary">${escapeHtml(user.email)}</div>
+                        <div class="mt-1">
+                            <span class="permission-badge permission-${user.permission_level}">
+                                ${user.permission_level === 'write' ? 'Read & Write' : 'Read Only'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn btn-sm btn-outline" onclick="showUpdatePermissionModal(${user.user_id}, '${user.permission_level}')">
+                            Change Permission
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="confirmRemoveUser(${user.user_id}, '${escapeHtml(user.username)}')">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show edit project modal
+        function showEditProjectModal() {
+            if (!currentProject) return;
+
+            document.getElementById('editProjectName').value = currentProject.name;
+            document.getElementById('editProjectDescription').value = currentProject.description || '';
+            document.getElementById('editProjectModal').classList.add('active');
+        }
+
+        // Close edit project modal
+        function closeEditProjectModal() {
+            document.getElementById('editProjectModal').classList.remove('active');
+            clearFormErrors(document.getElementById('editProjectForm'));
+        }
+
+        // Update project
+        async function updateProject() {
+            const form = document.getElementById('editProjectForm');
+            const errors = validateForm(form);
+            
+            if (errors.length > 0) {
+                displayFormErrors(form, errors);
+                return;
+            }
+
+            const formData = new FormData(form);
+            const projectData = {
+                name: formData.get('name'),
+                description: formData.get('description') || ''
+            };
+
+            try {
+                showLoading(document.getElementById('updateProjectBtn'), 'Updating...');
+                
+                const response = await api.put(`/projects/${currentProject.id}`, projectData);
+                
+                showAlert('Project updated successfully!', 'success');
+                currentProject = response;
+                displayProject(response);
+                closeEditProjectModal();
+
+            } catch (error) {
+                handleApiError(error, 'project update');
+            } finally {
+                hideLoading(document.getElementById('updateProjectBtn'));
+            }
+        }
+
+        // Confirm delete project
+        function confirmDeleteProject() {
+            if (!currentProject) return;
+
+            confirmAction(
+                `Are you sure you want to delete "${currentProject.name}"? This action cannot be undone.`,
+                async () => {
+                    try {
+                        await api.delete(`/projects/${currentProject.id}`);
+                        showAlert('Project deleted successfully!', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1000);
+                    } catch (error) {
+                        handleApiError(error, 'project deletion');
+                    }
+                }
+            );
+        }
+
+        // Show share modal
+        function showShareModal() {
+            document.getElementById('shareModal').classList.add('active');
+            document.getElementById('userSearch').focus();
+        }
+
+        // Close share modal
+        function closeShareModal() {
+            document.getElementById('shareModal').classList.remove('active');
+            document.getElementById('shareForm').reset();
+            document.getElementById('userSearchResults').classList.add('hidden');
+            document.getElementById('selectedUser').textContent = 'No user selected';
+            document.getElementById('shareBtn').disabled = true;
+            selectedUserId = null;
+        }
+
+        // Handle user search with debouncing
+        const handleShareUserSearch = debounce(async function() {
+            const query = document.getElementById('userSearch').value.trim();
+            const resultsContainer = document.getElementById('userSearchResults');
+
+            if (query.length < 2) {
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            try {
+                const response = await window.searchUsers(query);
+                displayUserSearchResults(response.users);
+
+            } catch (error) {
+                handleApiError(error, 'searching users');
+            }
+        }, 300);
+
+        // Display user search results
+        function displayUserSearchResults(users) {
+            const resultsContainer = document.getElementById('userSearchResults');
+
+            if (users.length === 0) {
+                resultsContainer.innerHTML = '<div class="p-3 text-secondary">No users found</div>';
+                resultsContainer.classList.remove('hidden');
+                return;
+            }
+
+            resultsContainer.innerHTML = users.map(user => `
+                <div class="user-search-item" onclick="selectUser(${user.id}, '${escapeHtml(user.username)}', '${escapeHtml(user.email)}')">
+                    <div class="font-medium">${escapeHtml(user.username)}</div>
+                    <div class="text-sm text-secondary">${escapeHtml(user.email)}</div>
+                </div>
+            `).join('');
+
+            resultsContainer.classList.remove('hidden');
+        }
+
+        // Select user for sharing
+        function selectUser(userId, username, email) {
+            selectedUserId = userId;
+            document.getElementById('selectedUser').innerHTML = `
+                <div class="p-2 border rounded">
+                    <div class="font-medium">${username}</div>
+                    <div class="text-sm text-secondary">${email}</div>
+                </div>
+            `;
+            document.getElementById('userSearchResults').classList.add('hidden');
+            document.getElementById('userSearch').value = '';
+            document.getElementById('shareBtn').disabled = false;
+        }
+
+        // Share project
+        async function shareProject() {
+            if (!selectedUserId || !currentProject) return;
+
+            const permissionLevel = document.getElementById('permissionLevel').value;
+
+            try {
+                showLoading(document.getElementById('shareBtn'), 'Sharing...');
+                
+                await api.post(`/projects/${currentProject.id}/share`, {
+                    user_id: selectedUserId,
+                    permission_level: permissionLevel
+                });
+                
+                showAlert('Project shared successfully!', 'success');
+                closeShareModal();
+                loadSharedUsers(currentProject.id);
+
+            } catch (error) {
+                handleApiError(error, 'sharing project');
+            } finally {
+                hideLoading(document.getElementById('shareBtn'));
+            }
+        }
+
+        // Confirm remove user
+        function confirmRemoveUser(userId, username) {
+            confirmAction(
+                `Are you sure you want to remove ${username} from this project?`,
+                async () => {
+                    try {
+                        await api.delete(`/projects/${currentProject.id}/share/${userId}`);
+                        showAlert('User removed successfully!', 'success');
+                        loadSharedUsers(currentProject.id);
+                    } catch (error) {
+                        handleApiError(error, 'removing user');
+                    }
+                }
+            );
+        }
+
+        // Show update permission modal
+        function showUpdatePermissionModal(userId, currentPermission) {
+            const newPermission = currentPermission === 'read' ? 'write' : 'read';
+            
+            confirmAction(
+                `Change permission from ${currentPermission} to ${newPermission}?`,
+                async () => {
+                    try {
+                        await api.put(`/projects/${currentProject.id}/share/${userId}`, {
+                            permission_level: newPermission
+                        });
+                        showAlert('Permission updated successfully!', 'success');
+                        loadSharedUsers(currentProject.id);
+                    } catch (error) {
+                        handleApiError(error, 'updating permission');
+                    }
+                }
+            );
+        }
+
+        // Handle modal close on background click
+        document.getElementById('editProjectModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditProjectModal();
+        });
+
+        document.getElementById('shareModal').addEventListener('click', function(e) {
+            if (e.target === this) closeShareModal();
+        });
+
+        // Handle form submissions
+        document.getElementById('editProjectForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            updateProject();
+        });
+
+        document.getElementById('shareForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            shareProject();
+        });
+
+        // Export functions to global scope
+        window.loadProject = loadProject;
+        window.displayProject = displayProject;
+        window.loadSharedUsers = loadSharedUsers;
+        window.displaySharedUsers = displaySharedUsers;
+        window.showEditProjectModal = showEditProjectModal;
+        window.closeEditProjectModal = closeEditProjectModal;
+        window.updateProject = updateProject;
+        window.confirmDeleteProject = confirmDeleteProject;
+        window.showShareModal = showShareModal;
+        window.closeShareModal = closeShareModal;
+        window.handleShareUserSearch = handleShareUserSearch;
+        window.displayUserSearchResults = displayUserSearchResults;
+        window.selectUser = selectUser;
+        window.shareProject = shareProject;
+        window.confirmRemoveUser = confirmRemoveUser;
+        window.showUpdatePermissionModal = showUpdatePermissionModal;
+    </script>
+</body>
+</html>
