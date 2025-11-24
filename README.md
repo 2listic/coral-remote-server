@@ -62,6 +62,11 @@ Visit `http://localhost:8080` to access the web interface:
 
 ## API Documentation
 
+### Swagger UI
+```
+http://localhost:8080/swagger/index.html
+```
+
 ### Base URL
 ```
 http://localhost:8080/api
