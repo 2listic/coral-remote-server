@@ -1,0 +1,12 @@
+services:
+  coral-remote-server:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./coral.db:/root/coral.db
+    environment:
+      - GIN_MODE=${GIN_MODE:-release}
+      - PORT=8080
+      - DB_PATH=/root/coral.db
+      - JWT_SECRET=${JWT_SECRET:-change-this-in-production}
