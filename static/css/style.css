@@ -165,6 +165,21 @@ body {
     display: block;
 }
 
+.user-info {
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+}
+
+.user-info .user-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.user-info .user-email {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
 .dropdown-item {
     display: block;
     padding: 0.75rem 1rem;
