@@ -75,7 +75,7 @@ func (h *UserHandler) Register(c *gin.Context) {
 
 	// Insert the new user into the database
 	query := `
-		INSERT INTO users (username, email, password_hash) 
+		INSERT INTO users (username, email, password_hash)
 		VALUES (?, ?, ?)
 	`
 	result, err := h.db.Exec(query, req.Username, req.Email, hashedPassword)
@@ -145,8 +145,8 @@ func (h *UserHandler) Login(c *gin.Context) {
 	// We allow login with either username or email
 	var user models.User
 	query := `
-		SELECT id, username, email, password_hash, created_at, updated_at 
-		FROM users 
+		SELECT id, username, email, password_hash, created_at, updated_at
+		FROM users
 		WHERE username = ? OR email = ?
 	`
 	err := h.db.QueryRow(query, req.Username, req.Username).Scan(
@@ -202,8 +202,8 @@ func (h *UserHandler) GetProfile(c *gin.Context) {
 	// Query the database for the user's information
 	var user models.User
 	query := `
-		SELECT id, username, email, password_hash, created_at, updated_at 
-		FROM users 
+		SELECT id, username, email, password_hash, created_at, updated_at
+		FROM users
 		WHERE id = ?
 	`
 	err := h.db.QueryRow(query, userID).Scan(
@@ -298,8 +298,8 @@ func (h *UserHandler) UpdateProfile(c *gin.Context) {
 	// Get the updated user information
 	var user models.User
 	query = `
-		SELECT id, username, email, password_hash, created_at, updated_at 
-		FROM users 
+		SELECT id, username, email, password_hash, created_at, updated_at
+		FROM users
 		WHERE id = ?
 	`
 	err = h.db.QueryRow(query, userID).Scan(

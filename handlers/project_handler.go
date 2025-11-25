@@ -3,6 +3,8 @@ package handlers
 import (
 	"coral-remote-server/database"
 	"coral-remote-server/models"
+	"database/sql"
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"strings"
@@ -27,13 +29,15 @@ func NewProjectHandler(db *database.DB) *ProjectHandler {
 type CreateProjectRequest struct {
 	Name        string `json:"name" binding:"required,min=1,max=100"` // Project name is required and must be 1-100 characters
 	Description string `json:"description" binding:"max=500"`         // Optional description, max 500 characters
+	Graph       string `json:"graph"`                                 // Optional JSON graph data
 }
 
 // UpdateProjectRequest represents the request body for updating a project
 // This struct defines the expected JSON structure when updating a project
 type UpdateProjectRequest struct {
-	Name        string `json:"name" binding:"omitempty,min=1,max=100"`  // Optional name update
-	Description string `json:"description" binding:"omitempty,max=500"` // Optional description update
+	Name        string          `json:"name" binding:"omitempty,min=1,max=100"`  // Optional name update
+	Description string          `json:"description" binding:"omitempty,max=500"` // Optional description update
+	Graph       json.RawMessage `json:"graph"`                                   // Optional JSON graph data update
 }
 
 // CreateProject handles creating a new project
@@ -67,12 +71,20 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 		return
 	}
 
+	// Convert graph string to sql.NullString for database storage
+	var graphNull sql.NullString
+	if req.Graph != "" {
+		graphNull = sql.NullString{String: req.Graph, Valid: true}
+	} else {
+		graphNull = sql.NullString{Valid: false}
+	}
+
 	// Insert the new project into the database
 	query := `
-		INSERT INTO projects (name, description, owner_id) 
-		VALUES (?, ?, ?)
+		INSERT INTO projects (name, description, graph, owner_id)
+		VALUES (?, ?, ?, ?)
 	`
-	result, err := h.db.Exec(query, req.Name, req.Description, userID)
+	result, err := h.db.Exec(query, req.Name, req.Description, graphNull, userID)
 	if err != nil {
 		// Check if the error is due to a duplicate project name for this user
 		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
@@ -98,7 +110,7 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 	}
 
 	// Return the created project
-	c.JSON(http.StatusCreated, project.ToProjectResponse(true))
+	c.JSON(http.StatusCreated, project.ToProjectResponse(true, true))
 }
 
 // GetProjects handles getting all projects accessible to the current user
@@ -145,7 +157,7 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 		var project models.Project
 		var owner models.User
 
-		// Scan the row data into the project and owner structs
+		// Scan the row data into the project and owner structs (excluding graph for this endpoint)
 		err := rows.Scan(
 			&project.ID, &project.Name, &project.Description, &project.OwnerID,
 			&project.CreatedAt, &project.UpdatedAt,
@@ -164,7 +176,7 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 	// Convert projects to response format
 	responses := make([]*models.ProjectResponse, len(projects))
 	for i, project := range projects {
-		responses[i] = project.ToProjectResponse(true)
+		responses[i] = project.ToProjectResponse(true, false)
 	}
 
 	// Return the list of projects
@@ -228,7 +240,7 @@ func (h *ProjectHandler) GetProject(c *gin.Context) {
 	}
 
 	// Create the response with shared users
-	response := project.ToProjectResponse(true)
+	response := project.ToProjectResponse(true, true)
 	response.SharedUsers = sharedUsers
 
 	// Return the project
@@ -295,6 +307,11 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 		args = append(args, req.Description)
 	}
 
+	if len(req.Graph) > 0 {
+		updates = append(updates, "graph = ?")
+		args = append(args, req.Graph)
+	}
+
 	if len(updates) == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "No fields to update"})
 		return
@@ -325,7 +342,7 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 	}
 
 	// Return the updated project
-	c.JSON(http.StatusOK, project.ToProjectResponse(true))
+	c.JSON(http.StatusOK, project.ToProjectResponse(true, true))
 }
 
 // DeleteProject handles deleting a project
@@ -395,7 +412,7 @@ func (h *ProjectHandler) DeleteProject(c *gin.Context) {
 // getProjectWithOwner retrieves a project with its owner information
 func (h *ProjectHandler) getProjectWithOwner(projectID int64) (*models.Project, error) {
 	query := `
-		SELECT p.id, p.name, p.description, p.owner_id, p.created_at, p.updated_at,
+		SELECT p.id, p.name, p.description, p.graph, p.owner_id, p.created_at, p.updated_at,
 		       u.id, u.username, u.email
 		FROM projects p
 		LEFT JOIN users u ON p.owner_id = u.id
@@ -405,7 +422,7 @@ func (h *ProjectHandler) getProjectWithOwner(projectID int64) (*models.Project, 
 	var owner models.User
 
 	err := h.db.QueryRow(query, projectID).Scan(
-		&project.ID, &project.Name, &project.Description, &project.OwnerID,
+		&project.ID, &project.Name, &project.Description, &project.Graph, &project.OwnerID,
 		&project.CreatedAt, &project.UpdatedAt,
 		&owner.ID, &owner.Username, &owner.Email,
 	)

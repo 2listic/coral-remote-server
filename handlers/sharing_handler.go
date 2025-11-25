@@ -101,7 +101,7 @@ func (h *SharingHandler) ShareProject(c *gin.Context) {
 
 	// Add the sharing entry to the database
 	query := `
-		INSERT INTO project_users (project_id, user_id, permission_level) 
+		INSERT INTO project_users (project_id, user_id, permission_level)
 		VALUES (?, ?, ?)
 	`
 	_, err = h.db.Exec(query, projectID, req.UserID, req.PermissionLevel)
@@ -194,8 +194,8 @@ func (h *SharingHandler) UpdateProjectPermission(c *gin.Context) {
 
 	// Update the permission level
 	query := `
-		UPDATE project_users 
-		SET permission_level = ? 
+		UPDATE project_users
+		SET permission_level = ?
 		WHERE project_id = ? AND user_id = ?
 	`
 	result, err := h.db.Exec(query, req.PermissionLevel, projectID, targetUserID)
@@ -391,8 +391,8 @@ func (h *SharingHandler) SearchUsers(c *gin.Context) {
 
 	// Search for users by username or email (excluding the current user)
 	searchQuery := `
-		SELECT id, username, email, created_at, updated_at 
-		FROM users 
+		SELECT id, username, email, created_at, updated_at
+		FROM users
 		WHERE (username LIKE ? OR email LIKE ?) AND id != ?
 		ORDER BY username ASC
 		LIMIT 20

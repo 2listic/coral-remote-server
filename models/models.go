@@ -18,12 +18,13 @@ type User struct {
 
 // Project represents a project that can be owned by a user and shared with others
 type Project struct {
-	ID          int64     `json:"id" db:"id"`
-	Name        string    `json:"name" db:"name"`               // Project name
-	Description string    `json:"description" db:"description"` // Optional project description
-	OwnerID     int64     `json:"owner_id" db:"owner_id"`       // Foreign key to users table (project owner)
-	CreatedAt   time.Time `json:"created_at" db:"created_at"`   // When the project was created
-	UpdatedAt   time.Time `json:"updated_at" db:"updated_at"`   // Last update timestamp
+	ID          int64          `json:"id" db:"id"`
+	Name        string         `json:"name" db:"name"`               // Project name
+	Description string         `json:"description" db:"description"` // Optional project description
+	Graph       sql.NullString `json:"graph" db:"graph"`             // JSON graph data
+	OwnerID     int64          `json:"owner_id" db:"owner_id"`       // Foreign key to users table (project owner)
+	CreatedAt   time.Time      `json:"created_at" db:"created_at"`   // When the project was created
+	UpdatedAt   time.Time      `json:"updated_at" db:"updated_at"`   // Last update timestamp
 
 	// These fields are populated via joins and not stored directly in the projects table
 	Owner *User  `json:"owner,omitempty"` // Project owner information (populated via JOIN)
@@ -63,6 +64,7 @@ type ProjectResponse struct {
 	ID          int64                 `json:"id"`
 	Name        string                `json:"name"`
 	Description string                `json:"description"`
+	Graph       sql.NullString        `json:"graph"`
 	OwnerID     int64                 `json:"owner_id"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
@@ -90,8 +92,8 @@ func (u *User) ToUserResponse() *UserResponse {
 	}
 }
 
-// ToProjectResponse converts a Project to ProjectResponse with optional user details
-func (p *Project) ToProjectResponse(includeUsers bool) *ProjectResponse {
+// ToProjectResponse converts a Project to ProjectResponse with optional user details and graph
+func (p *Project) ToProjectResponse(includeUsers bool, includeGraph bool) *ProjectResponse {
 	response := &ProjectResponse{
 		ID:          p.ID,
 		Name:        p.Name,
@@ -99,6 +101,10 @@ func (p *Project) ToProjectResponse(includeUsers bool) *ProjectResponse {
 		OwnerID:     p.OwnerID,
 		CreatedAt:   p.CreatedAt,
 		UpdatedAt:   p.UpdatedAt,
+	}
+
+	if includeGraph {
+		response.Graph = p.Graph
 	}
 
 	// Include owner information if available
@@ -129,7 +135,7 @@ func (u *User) ScanRow(row *sql.Rows) error {
 
 // ScanRow implements the sql.Scanner interface for Project
 func (p *Project) ScanRow(row *sql.Rows) error {
-	return row.Scan(&p.ID, &p.Name, &p.Description, &p.OwnerID, &p.CreatedAt, &p.UpdatedAt)
+	return row.Scan(&p.ID, &p.Name, &p.Description, &p.Graph, &p.OwnerID, &p.CreatedAt, &p.UpdatedAt)
 }
 
 // ScanRow implements the sql.Scanner interface for ProjectUser

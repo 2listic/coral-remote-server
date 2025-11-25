@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -63,6 +64,7 @@ func (db *DB) initSchema() error {
 		id INTEGER PRIMARY KEY AUTOINCREMENT,    -- Unique identifier for each project
 		name TEXT NOT NULL,                      -- Project name
 		description TEXT,                        -- Optional project description
+		graph TEXT,                              -- JSON graph data
 		owner_id INTEGER NOT NULL,               -- Foreign key to users table (project owner)
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -99,6 +101,16 @@ func (db *DB) initSchema() error {
 	for _, table := range tables {
 		if _, err := db.Exec(table); err != nil {
 			return fmt.Errorf("error creating table: %w", err)
+		}
+	}
+
+	// Add graph column to projects table if it doesn't exist (for migration)
+	migration := `ALTER TABLE projects ADD COLUMN graph TEXT;`
+	if _, err := db.Exec(migration); err != nil {
+		// Ignore error if column already exists
+		if !strings.Contains(err.Error(), "duplicate column name") &&
+			!strings.Contains(err.Error(), "already exists") {
+			return fmt.Errorf("error adding graph column: %w", err)
 		}
 	}
 
