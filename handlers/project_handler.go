@@ -27,9 +27,9 @@ func NewProjectHandler(db *database.DB) *ProjectHandler {
 // CreateProjectRequest represents the request body for creating a new project
 // This struct defines the expected JSON structure when creating a project
 type CreateProjectRequest struct {
-	Name        string `json:"name" binding:"required,min=1,max=100"` // Project name is required and must be 1-100 characters
-	Description string `json:"description" binding:"max=500"`         // Optional description, max 500 characters
-	Graph       string `json:"graph"`                                 // Optional JSON graph data
+	Name        string          `json:"name" binding:"required,min=1,max=100"` // Project name is required and must be 1-100 characters
+	Description string          `json:"description" binding:"max=500"`         // Optional description, max 500 characters
+	Graph       json.RawMessage `json:"graph"`                                 // Optional JSON graph data
 }
 
 // UpdateProjectRequest represents the request body for updating a project
@@ -71,10 +71,14 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 		return
 	}
 
-	// Convert graph string to sql.NullString for database storage
+	// Validate and prepare graph as TEXT
 	var graphNull sql.NullString
-	if req.Graph != "" {
-		graphNull = sql.NullString{String: req.Graph, Valid: true}
+	if len(req.Graph) > 0 {
+		if !json.Valid(req.Graph) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "graph must be valid JSON"})
+			return
+		}
+		graphNull = sql.NullString{String: string(req.Graph), Valid: true} // store as TEXT
 	} else {
 		graphNull = sql.NullString{Valid: false}
 	}
@@ -308,8 +312,12 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 	}
 
 	if len(req.Graph) > 0 {
+		if !json.Valid(req.Graph) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "graph must be valid JSON"})
+			return
+		}
 		updates = append(updates, "graph = ?")
-		args = append(args, req.Graph)
+		args = append(args, string(req.Graph)) // store as TEXT
 	}
 
 	if len(updates) == 0 {
