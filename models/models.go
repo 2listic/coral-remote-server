@@ -104,7 +104,7 @@ func (p *Project) ToProjectResponse(includeUsers bool, includeGraph bool) *Proje
 		UpdatedAt:   p.UpdatedAt,
 	}
 
-	if includeGraph {
+	if includeGraph && p.Graph.Valid {
 		response.Graph = json.RawMessage(p.Graph.String)
 	}
 
