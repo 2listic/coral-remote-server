@@ -40,6 +40,20 @@ go run .
 
 The server will start on `http://localhost:8080` by default.
 
+### Running with Docker
+
+You can run the application using Docker Compose without installing Go locally.
+
+1. Start the server:
+  ```bash
+    docker-compose up -d
+  ```
+
+2. To compile the latest changes, rebuild the container with:
+  ```bash
+    docker-compose up -d --build
+  ```
+
 ### Web Interface
 
 Visit `http://localhost:8080` to access the web interface:
