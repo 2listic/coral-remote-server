@@ -2,6 +2,7 @@ package models
 
 import (
 	"database/sql"
+	"encoding/json"
 	"time"
 )
 
@@ -64,7 +65,7 @@ type ProjectResponse struct {
 	ID          int64                 `json:"id"`
 	Name        string                `json:"name"`
 	Description string                `json:"description"`
-	Graph       sql.NullString        `json:"graph"`
+	Graph       json.RawMessage       `json:"graph,omitempty"`
 	OwnerID     int64                 `json:"owner_id"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
@@ -104,7 +105,7 @@ func (p *Project) ToProjectResponse(includeUsers bool, includeGraph bool) *Proje
 	}
 
 	if includeGraph {
-		response.Graph = p.Graph
+		response.Graph = json.RawMessage(p.Graph.String)
 	}
 
 	// Include owner information if available
