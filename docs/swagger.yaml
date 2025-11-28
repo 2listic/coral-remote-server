@@ -6,6 +6,14 @@ definitions:
         description: Optional description, max 500 characters
         maxLength: 500
         type: string
+      graph:
+        additionalProperties:
+          type: string
+        description: Optional JSON graph data
+        example:
+          edges: '[]'
+          nodes: '[]'
+        type: object
       name:
         description: Project name is required and must be 1-100 characters
         maxLength: 100
@@ -82,16 +90,6 @@ definitions:
     - permission_level
     type: object
   handlers.UpdateProjectRequest:
-    properties:
-      description:
-        description: Optional description update
-        maxLength: 500
-        type: string
-      name:
-        description: Optional name update
-        maxLength: 100
-        minLength: 1
-        type: string
     type: object
   models.ProjectResponse:
     properties:
@@ -99,6 +97,13 @@ definitions:
         type: string
       description:
         type: string
+      graph:
+        additionalProperties:
+          type: string
+        example:
+          edges: '[]'
+          nodes: '[]'
+        type: object
       id:
         type: integer
       name:
@@ -151,7 +156,8 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get all projects owned by or shared with the authenticated user
+      description: Get all projects owned by or shared with the authenticated user,
+        including shared users
       produces:
       - application/json
       responses:

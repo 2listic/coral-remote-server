@@ -22,7 +22,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Get all projects owned by or shared with the authenticated user",
+                "description": "Get all projects owned by or shared with the authenticated user, including shared users",
                 "consumes": [
                     "application/json"
                 ],
@@ -1077,6 +1077,17 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 500
                 },
+                "graph": {
+                    "description": "Optional JSON graph data",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
+                },
                 "name": {
                     "description": "Project name is required and must be 1-100 characters",
                     "type": "string",
@@ -1182,20 +1193,7 @@ const docTemplate = `{
             }
         },
         "handlers.UpdateProjectRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "description": "Optional description update",
-                    "type": "string",
-                    "maxLength": 500
-                },
-                "name": {
-                    "description": "Optional name update",
-                    "type": "string",
-                    "maxLength": 100,
-                    "minLength": 1
-                }
-            }
+            "type": "object"
         },
         "models.ProjectResponse": {
             "type": "object",
@@ -1205,6 +1203,16 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "graph": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
                 },
                 "id": {
                     "type": "integer"

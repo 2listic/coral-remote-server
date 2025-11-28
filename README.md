@@ -81,6 +81,14 @@ Visit `http://localhost:8080` to access the web interface:
 http://localhost:8080/swagger/index.html
 ```
 
+### Update Swagger Documentation
+
+After installing [swaggo](https://github.com/swaggo/swag) run:
+```bash
+  swag init
+```
+
+
 ### Base URL
 ```
 http://localhost:8080/api
