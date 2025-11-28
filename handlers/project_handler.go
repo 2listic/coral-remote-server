@@ -119,7 +119,7 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 
 // GetProjects handles getting all projects accessible to the current user
 // @Summary Get user projects
-// @Description Get all projects owned by or shared with the authenticated user
+// @Description Get all projects owned by or shared with the authenticated user, including shared users
 // @Tags projects
 // @Accept json
 // @Produce json
@@ -130,7 +130,7 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 // @Router /projects [get]
 // GET /api/projects
 // This endpoint requires authentication and returns projects owned by the user
-// and projects shared with the user
+// and projects shared with the user, including the list of shared users for each project
 func (h *ProjectHandler) GetProjects(c *gin.Context) {
 	// Get the user ID from the context (set by the auth middleware)
 	userID, exists := c.Get("user_id")
@@ -177,13 +177,23 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 		projects = append(projects, project)
 	}
 
-	// Convert projects to response format
+	// Convert projects to response format with shared users
 	responses := make([]*models.ProjectResponse, len(projects))
 	for i, project := range projects {
-		responses[i] = project.ToProjectResponse(true, false)
+		// Get shared users for this project
+		sharedUsers, err := h.getProjectSharedUsers(project.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve project shared users"})
+			return
+		}
+
+		// Create response with owner and shared users
+		response := project.ToProjectResponse(true, false)
+		response.SharedUsers = sharedUsers
+		responses[i] = response
 	}
 
-	// Return the list of projects
+	// Return the list of projects with shared users
 	c.JSON(http.StatusOK, responses)
 }
 
