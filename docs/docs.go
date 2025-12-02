@@ -22,7 +22,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Get all projects owned by or shared with the authenticated user",
+                "description": "Get all projects owned by or shared with the authenticated user, including shared users",
                 "consumes": [
                     "application/json"
                 ],
@@ -1006,7 +1006,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Search for users by username or email to share projects with",
+                "description": "Search for users by username or email to share projects with. If no query is provided, returns all users.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1020,10 +1020,9 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Search query",
+                        "description": "Search query (optional)",
                         "name": "q",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -1032,15 +1031,6 @@ const docTemplate = `{
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
                         }
                     },
                     "401": {
@@ -1076,6 +1066,17 @@ const docTemplate = `{
                     "description": "Optional description, max 500 characters",
                     "type": "string",
                     "maxLength": 500
+                },
+                "graph": {
+                    "description": "Optional JSON graph data",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
                 },
                 "name": {
                     "description": "Project name is required and must be 1-100 characters",
@@ -1189,6 +1190,17 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 500
                 },
+                "graph": {
+                    "description": "Optional JSON graph data update",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
+                },
                 "name": {
                     "description": "Optional name update",
                     "type": "string",
@@ -1205,6 +1217,16 @@ const docTemplate = `{
                 },
                 "description": {
                     "type": "string"
+                },
+                "graph": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
                 },
                 "id": {
                     "type": "integer"

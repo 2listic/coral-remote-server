@@ -65,7 +65,7 @@ type ProjectResponse struct {
 	ID          int64                 `json:"id"`
 	Name        string                `json:"name"`
 	Description string                `json:"description"`
-	Graph       json.RawMessage       `json:"graph,omitempty"`
+	Graph       json.RawMessage       `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"`
 	OwnerID     int64                 `json:"owner_id"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
