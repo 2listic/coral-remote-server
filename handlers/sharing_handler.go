@@ -3,6 +3,7 @@ package handlers
 import (
 	"coral-remote-server/database"
 	"coral-remote-server/models"
+	"database/sql"
 	"net/http"
 	"strconv"
 
@@ -361,14 +362,13 @@ func (h *SharingHandler) GetProjectShares(c *gin.Context) {
 
 // SearchUsers handles searching for users to share projects with
 // @Summary Search users
-// @Description Search for users by username or email to share projects with
+// @Description Search for users by username or email to share projects with. If no query is provided, returns all users.
 // @Tags users
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param q query string true "Search query"
+// @Param q query string false "Search query (optional)"
 // @Success 200 {object} map[string]interface{}
-// @Failure 400 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /users/search [get]
@@ -384,21 +384,32 @@ func (h *SharingHandler) SearchUsers(c *gin.Context) {
 
 	// Get the search query from the query parameters
 	query := c.Query("q")
+
+	var rows *sql.Rows
+	var err error
+
 	if query == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Search query is required"})
-		return
+		// If no query, return all users excluding the current user
+		searchQuery := `
+			SELECT id, username, email, created_at, updated_at
+			FROM users
+			WHERE id != ?
+			ORDER BY username ASC
+		`
+		rows, err = h.db.Query(searchQuery, userID)
+	} else {
+		// Search for users by username or email (excluding the current user)
+		searchQuery := `
+			SELECT id, username, email, created_at, updated_at
+			FROM users
+			WHERE (username LIKE ? OR email LIKE ?) AND id != ?
+			ORDER BY username ASC
+			LIMIT 20
+		`
+		searchPattern := "%" + query + "%"
+		rows, err = h.db.Query(searchQuery, searchPattern, searchPattern, userID)
 	}
 
-	// Search for users by username or email (excluding the current user)
-	searchQuery := `
-		SELECT id, username, email, created_at, updated_at
-		FROM users
-		WHERE (username LIKE ? OR email LIKE ?) AND id != ?
-		ORDER BY username ASC
-		LIMIT 20
-	`
-	searchPattern := "%" + query + "%"
-	rows, err := h.db.Query(searchQuery, searchPattern, searchPattern, userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to search users"})
 		return

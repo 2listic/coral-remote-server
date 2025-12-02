@@ -1000,7 +1000,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Search for users by username or email to share projects with",
+                "description": "Search for users by username or email to share projects with. If no query is provided, returns all users.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1014,10 +1014,10 @@
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "Search query",
+                        "description": "Search query (optional)",
                         "name": "q",
                         "in": "query",
-                        "required": true
+                        "required": false
                     }
                 ],
                 "responses": {

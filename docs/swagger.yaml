@@ -787,17 +787,17 @@ paths:
       summary: Register a new user
       tags:
       - users
-  /users/search:
-    get:
-      consumes:
-      - application/json
-      description: Search for users by username or email to share projects with
-      parameters:
-      - description: Search query
-        in: query
-        name: q
-        required: true
-        type: string
+   /users/search:
+     get:
+       consumes:
+       - application/json
+       description: Search for users by username or email to share projects with. If no query is provided, returns all users.
+       parameters:
+       - description: Search query (optional)
+         in: query
+         name: q
+         required: false
+         type: string
       produces:
       - application/json
       responses:
