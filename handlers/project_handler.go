@@ -35,9 +35,9 @@ type CreateProjectRequest struct {
 // UpdateProjectRequest represents the request body for updating a project
 // This struct defines the expected JSON structure when updating a project
 type UpdateProjectRequest struct {
-	Name        string          `json:"name" binding:"omitempty,min=1,max=100"`                          // Optional name update
-	Description string          `json:"description" binding:"omitempty,max=500"`                         // Optional description update
-	Graph       json.RawMessage `json:"graph" swaggertype:"object,stringct" example:"nodes:[],edges:[]"` // Optional JSON graph data update
+	Name        string          `json:"name" binding:"omitempty,min=1,max=100"`                        // Optional name update
+	Description string          `json:"description" binding:"omitempty,max=500"`                       // Optional description update
+	Graph       json.RawMessage `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"` // Optional JSON graph data update
 }
 
 // CreateProject handles creating a new project

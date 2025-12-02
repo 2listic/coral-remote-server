@@ -90,6 +90,24 @@ definitions:
     - permission_level
     type: object
   handlers.UpdateProjectRequest:
+    properties:
+      description:
+        description: Optional description update
+        maxLength: 500
+        type: string
+      graph:
+        additionalProperties:
+          type: string
+        description: Optional JSON graph data update
+        example:
+          edges: '[]'
+          nodes: '[]'
+        type: object
+      name:
+        description: Optional name update
+        maxLength: 100
+        minLength: 1
+        type: string
     type: object
   models.ProjectResponse:
     properties:

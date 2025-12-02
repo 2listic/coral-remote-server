@@ -1193,7 +1193,31 @@ const docTemplate = `{
             }
         },
         "handlers.UpdateProjectRequest": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+                "description": {
+                    "description": "Optional description update",
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "graph": {
+                    "description": "Optional JSON graph data update",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "edges": "[]",
+                        "nodes": "[]"
+                    }
+                },
+                "name": {
+                    "description": "Optional name update",
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                }
+            }
         },
         "models.ProjectResponse": {
             "type": "object",
