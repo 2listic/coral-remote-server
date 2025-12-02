@@ -27,17 +27,17 @@ func NewProjectHandler(db *database.DB) *ProjectHandler {
 // CreateProjectRequest represents the request body for creating a new project
 // This struct defines the expected JSON structure when creating a project
 type CreateProjectRequest struct {
-	Name        string          `json:"name" binding:"required,min=1,max=100"` // Project name is required and must be 1-100 characters
-	Description string          `json:"description" binding:"max=500"`         // Optional description, max 500 characters
-	Graph       json.RawMessage `json:"graph"`                                 // Optional JSON graph data
+	Name        string          `json:"name" binding:"required,min=1,max=100"`                         // Project name is required and must be 1-100 characters
+	Description string          `json:"description" binding:"max=500"`                                 // Optional description, max 500 characters
+	Graph       json.RawMessage `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"` // Optional JSON graph data
 }
 
 // UpdateProjectRequest represents the request body for updating a project
 // This struct defines the expected JSON structure when updating a project
 type UpdateProjectRequest struct {
-	Name        string          `json:"name" binding:"omitempty,min=1,max=100"`  // Optional name update
-	Description string          `json:"description" binding:"omitempty,max=500"` // Optional description update
-	Graph       json.RawMessage `json:"graph"`                                   // Optional JSON graph data update
+	Name        string          `json:"name" binding:"omitempty,min=1,max=100"`                        // Optional name update
+	Description string          `json:"description" binding:"omitempty,max=500"`                       // Optional description update
+	Graph       json.RawMessage `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"` // Optional JSON graph data update
 }
 
 // CreateProject handles creating a new project
