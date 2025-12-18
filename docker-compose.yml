@@ -1,6 +1,8 @@
 services:
   coral-remote-server:
     build: .
+    image: coral-remote-server:latest
+    container_name: coral-remote-server
     ports:
       - "8080:8080"
     volumes:
