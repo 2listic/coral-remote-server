@@ -6,9 +6,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./coral.db:/root/coral.db
+      - ./data:/root/data
     environment:
       - GIN_MODE=${GIN_MODE:-release}
       - PORT=8080
-      - DB_PATH=/root/coral.db
+      - DB_PATH=/root/data/coral.db
       - JWT_SECRET=${JWT_SECRET:-change-this-in-production}

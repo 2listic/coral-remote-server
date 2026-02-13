@@ -1,4 +1,4 @@
 coral-remote-server
 coral-server
-coral.db
+data/
 .env
