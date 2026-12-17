@@ -2,6 +2,8 @@
 
 A Go-based REST API server for managing users and projects with sharing capabilities. Built with Gin framework and SQLite database.
 
+For the desktop client and connection instructions, see [Coral](https://github.com/2listic/coral) and the [Coral Remote Server guide](https://2listic.github.io/coral/components/coral-remote-server/).
+
 ## Features
 
 - **User Management**: Registration, authentication, and profile management
