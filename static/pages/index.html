@@ -50,13 +50,13 @@
 
             <!-- Search and Filters -->
             <div class="search-box">
-                <span class="search-icon">🔍</span>
-                <input 
-                    type="text" 
-                    id="projectSearch" 
-                    class="search-input" 
-                    placeholder="Search projects by name or owner..."
-                    onkeyup="searchProjects()"
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input
+                    type="search"
+                    id="projectSearch"
+                    class="search-input"
+                    aria-label="Search projects by name, description, or owner"
+                    placeholder="Search projects by name, description, or owner..."
                 >
             </div>
 
@@ -77,6 +77,10 @@
                 <button class="btn btn-primary" onclick="showCreateProjectModal()">
                     Create Your First Project
                 </button>
+            </div>
+            <div id="noSearchResults" class="empty-state hidden" role="status">
+                <h2 class="empty-state-title">No matching projects</h2>
+                <p class="empty-state-text">Try another search or clear the search field.</p>
             </div>
         </div>
     </main>
@@ -191,25 +195,27 @@
             }
         }
 
-        // Initialize search functionality
-        document.getElementById('projectSearch').addEventListener('input', function() {
-            if (window.searchProjects) {
-                window.searchProjects(this.value.toLowerCase());
-            }
-        });
+        const projectSearch = document.getElementById('projectSearch');
+        const projectsContainer = document.getElementById('projectsContainer');
+        const emptyState = document.getElementById('emptyState');
+        const noSearchResults = document.getElementById('noSearchResults');
+        let dashboardProjects = null;
+
+        projectSearch.addEventListener('input', displayProjects);
 
         // Load projects
         async function loadProjects() {
             try {
-                console.log('Loading projects...');
                 const response = await api.get('/projects');
-                console.log('Projects loaded:', response);
-                displayProjects(response);
-
+                dashboardProjects = Array.isArray(response) ? response : (response?.projects ?? []);
+                displayProjects();
             } catch (error) {
+                dashboardProjects = null;
+                emptyState.classList.add('hidden');
+                noSearchResults.classList.add('hidden');
                 console.error('Failed to load projects:', error);
                 handleApiError(error, 'loading projects');
-                document.getElementById('projectsContainer').innerHTML = `
+                projectsContainer.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-state-icon">❌</div>
                         <h2 class="empty-state-title">Failed to load projects</h2>
@@ -219,50 +225,14 @@
             }
         }
 
-        // Display projects
-        function displayProjects(projects) {
-            console.log('Displaying projects:', projects);
-            const container = document.getElementById('projectsContainer');
-            const emptyState = document.getElementById('emptyState');
+        function displayProjects() {
+            if (dashboardProjects === null) return;
 
-            // Handle case where projects might be wrapped in an object
-            let projectsArray = projects;
-            if (projects && typeof projects === 'object' && !Array.isArray(projects)) {
-                projectsArray = projects.projects || projects;
-            }
-
-            if (!projectsArray || projectsArray.length === 0) {
-                container.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            
-            container.innerHTML = projectsArray.map(project => `
-                <div class="card project-card" onclick="openProject(${project.id})">
-                    <div class="card-body">
-                        <h3 class="project-title">${escapeHtml(project.name)}</h3>
-                        <p class="project-description">
-                            ${escapeHtml(truncateText(project.description || 'No description', 120))}
-                        </p>
-                        <div class="project-meta">
-                            <span class="project-owner">
-                                Owner: ${escapeHtml(project.owner ? project.owner.username : 'Unknown')}
-                            </span>
-                            ${project.owner_id !== auth.getUser().id ? 
-                                '<span class="project-badge shared">Shared</span>' : 
-                                '<span class="project-badge">Owner</span>'
-                            }
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <small class="text-secondary">
-                            Updated ${formatDate(project.updated_at)}
-                        </small>
-                    </div>
-                </div>
-            `).join('');
+            const matches = filterProjects(dashboardProjects, projectSearch.value);
+            projectsContainer.innerHTML = matches.map(renderProjectCard).join('');
+            emptyState.classList.toggle('hidden', dashboardProjects.length !== 0);
+            noSearchResults.classList.toggle('hidden',
+                dashboardProjects.length === 0 || matches.length !== 0);
         }
 
         // Open project detail page
