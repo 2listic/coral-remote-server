@@ -119,12 +119,12 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 
 // GetProjects handles getting all projects accessible to the current user
 // @Summary Get user projects
-// @Description Get all projects owned by or shared with the authenticated user, including shared users
+// @Description Get project metadata owned by or shared with the authenticated user, including shared users. Use GET /projects/{id} for graph data.
 // @Tags projects
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Success 200 {array} models.ProjectResponse
+// @Success 200 {array} models.ProjectSummaryResponse
 // @Failure 401 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Router /projects [get]
@@ -178,7 +178,7 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 	}
 
 	// Convert projects to response format with shared users
-	responses := make([]*models.ProjectResponse, len(projects))
+	responses := make([]models.ProjectSummaryResponse, len(projects))
 	for i, project := range projects {
 		// Get shared users for this project
 		sharedUsers, err := h.getProjectSharedUsers(project.ID)
@@ -188,7 +188,7 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 		}
 
 		// Create response with owner and shared users
-		response := project.ToProjectResponse(true, false)
+		response := project.ToProjectSummaryResponse(true)
 		response.SharedUsers = sharedUsers
 		responses[i] = response
 	}

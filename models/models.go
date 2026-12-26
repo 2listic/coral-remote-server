@@ -60,17 +60,22 @@ type UserResponse struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// ProjectResponse is used for API responses with full project details
-type ProjectResponse struct {
+// ProjectSummaryResponse is the project metadata returned by the project list.
+type ProjectSummaryResponse struct {
 	ID          int64                 `json:"id"`
 	Name        string                `json:"name"`
 	Description string                `json:"description"`
-	Graph       json.RawMessage       `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"`
 	OwnerID     int64                 `json:"owner_id"`
 	CreatedAt   time.Time             `json:"created_at"`
 	UpdatedAt   time.Time             `json:"updated_at"`
 	Owner       *UserResponse         `json:"owner,omitempty"`
 	SharedUsers []ProjectUserResponse `json:"shared_users,omitempty"`
+}
+
+// ProjectResponse is used for API responses with full project details.
+type ProjectResponse struct {
+	ProjectSummaryResponse
+	Graph json.RawMessage `json:"graph" swaggertype:"object,string" example:"nodes:[],edges:[]"`
 }
 
 // ProjectUserResponse represents a user with access to a project
@@ -96,16 +101,23 @@ func (u *User) ToUserResponse() *UserResponse {
 // ToProjectResponse converts a Project to ProjectResponse with optional user details and graph
 func (p *Project) ToProjectResponse(includeUsers bool, includeGraph bool) *ProjectResponse {
 	response := &ProjectResponse{
+		ProjectSummaryResponse: p.ToProjectSummaryResponse(includeUsers),
+	}
+	if includeGraph && p.Graph.Valid {
+		response.Graph = json.RawMessage(p.Graph.String)
+	}
+	return response
+}
+
+// ToProjectSummaryResponse converts a Project to a metadata-only response.
+func (p *Project) ToProjectSummaryResponse(includeUsers bool) ProjectSummaryResponse {
+	response := ProjectSummaryResponse{
 		ID:          p.ID,
 		Name:        p.Name,
 		Description: p.Description,
 		OwnerID:     p.OwnerID,
 		CreatedAt:   p.CreatedAt,
 		UpdatedAt:   p.UpdatedAt,
-	}
-
-	if includeGraph && p.Graph.Valid {
-		response.Graph = json.RawMessage(p.Graph.String)
 	}
 
 	// Include owner information if available

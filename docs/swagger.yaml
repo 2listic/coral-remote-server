@@ -137,6 +137,27 @@ definitions:
       updated_at:
         type: string
     type: object
+  models.ProjectSummaryResponse:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      owner:
+        $ref: '#/definitions/models.UserResponse'
+      owner_id:
+        type: integer
+      shared_users:
+        items:
+          $ref: '#/definitions/models.ProjectUserResponse'
+        type: array
+      updated_at:
+        type: string
+    type: object
   models.ProjectUserResponse:
     properties:
       created_at:
@@ -174,8 +195,8 @@ paths:
     get:
       consumes:
       - application/json
-      description: Get all projects owned by or shared with the authenticated user,
-        including shared users
+      description: Get project metadata owned by or shared with the authenticated
+        user, including shared users. Use GET /projects/{id} for graph data.
       produces:
       - application/json
       responses:
@@ -183,7 +204,7 @@ paths:
           description: OK
           schema:
             items:
-              $ref: '#/definitions/models.ProjectResponse'
+              $ref: '#/definitions/models.ProjectSummaryResponse'
             type: array
         "401":
           description: Unauthorized
@@ -359,7 +380,8 @@ paths:
     put:
       consumes:
       - application/json
-      description: Update the name, description or graph as the owner or a user with write access
+      description: Update the name, description or graph as the owner or a user with
+        write access
       parameters:
       - description: Project ID
         in: path
