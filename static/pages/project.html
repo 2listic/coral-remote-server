@@ -49,10 +49,10 @@
                     <p class="page-subtitle" id="projectOwner">Loading...</p>
                 </div>
                 <div class="flex gap-2">
-                    <button class="btn btn-outline" id="editProjectBtn" onclick="showEditProjectModal()">
+                    <button class="btn btn-outline" id="editProjectBtn" style="display: none" onclick="showEditProjectModal()">
                         Edit Project
                     </button>
-                    <button class="btn btn-danger" id="deleteProjectBtn" onclick="confirmDeleteProject()">
+                    <button class="btn btn-danger" id="deleteProjectBtn" style="display: none" onclick="confirmDeleteProject()">
                         Delete Project
                     </button>
                 </div>
@@ -84,7 +84,7 @@
                 <div class="card-header">
                     <div class="flex justify-between items-center">
                         <h2 class="card-title">Project Sharing</h2>
-                        <button class="btn btn-primary btn-sm" id="shareProjectBtn" onclick="showShareModal()">
+                        <button class="btn btn-primary btn-sm" id="shareProjectBtn" style="display: none" onclick="showShareModal()">
                             Share with User
                         </button>
                     </div>
@@ -225,7 +225,7 @@
                 const response = await api.get(`/projects/${projectId}`);
                 currentProject = response;
                 displayProject(response);
-                loadSharedUsers(projectId);
+                displaySharedUsers(response.shared_users || []);
 
             } catch (error) {
                 handleApiError(error, 'loading project');
@@ -243,9 +243,12 @@
             document.getElementById('projectCreated').textContent = formatDate(project.created_at);
             document.getElementById('projectUpdated').textContent = formatDate(project.updated_at);
 
-            // Show/hide owner-only buttons
-            const isOwner = project.owner_id === auth.getUser().id;
-            document.getElementById('editProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
+            const userId = auth.getUser().id;
+            const isOwner = project.owner_id === userId;
+            const canEdit = isOwner || project.shared_users?.some(
+                user => user.user_id === userId && user.permission_level === 'write'
+            );
+            document.getElementById('editProjectBtn').style.display = canEdit ? 'inline-flex' : 'none';
             document.getElementById('deleteProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
             document.getElementById('shareProjectBtn').style.display = isOwner ? 'inline-flex' : 'none';
         }
@@ -279,6 +282,7 @@
 
             emptyState.classList.add('hidden');
             
+            const isOwner = currentProject.owner_id === auth.getUser().id;
             container.innerHTML = users.map(user => `
                 <div class="flex justify-between items-center p-3 border rounded mb-2">
                     <div>
@@ -290,14 +294,14 @@
                             </span>
                         </div>
                     </div>
-                    <div class="flex gap-2">
+                    ${isOwner ? `<div class="flex gap-2">
                         <button class="btn btn-sm btn-outline" onclick="showUpdatePermissionModal(${user.user_id}, '${user.permission_level}')">
                             Change Permission
                         </button>
                         <button class="btn btn-sm btn-danger" onclick="confirmRemoveUser(${user.user_id}, '${escapeHtml(user.username)}')">
                             Remove
                         </button>
-                    </div>
+                    </div>` : ''}
                 </div>
             `).join('');
         }
@@ -336,12 +340,11 @@
             try {
                 showLoading(document.getElementById('updateProjectBtn'), 'Updating...');
                 
-                const response = await api.put(`/projects/${currentProject.id}`, projectData);
+                await api.put(`/projects/${currentProject.id}`, projectData);
                 
                 showAlert('Project updated successfully!', 'success');
-                currentProject = response;
-                displayProject(response);
                 closeEditProjectModal();
+                await loadProject(currentProject.id);
 
             } catch (error) {
                 handleApiError(error, 'project update');
