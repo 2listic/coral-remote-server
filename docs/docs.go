@@ -224,7 +224,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Update a project if the user is the owner",
+                "description": "Update the name, description or graph as the owner or a user with write access",
                 "consumes": [
                     "application/json"
                 ],

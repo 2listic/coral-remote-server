@@ -263,7 +263,7 @@ func (h *ProjectHandler) GetProject(c *gin.Context) {
 
 // UpdateProject handles updating a project
 // @Summary Update project
-// @Description Update a project if the user is the owner
+// @Description Update the name, description or graph as the owner or a user with write access
 // @Tags projects
 // @Accept json
 // @Produce json
@@ -278,7 +278,7 @@ func (h *ProjectHandler) GetProject(c *gin.Context) {
 // @Failure 500 {object} map[string]string
 // @Router /projects/{id} [put]
 // PUT /api/projects/:id
-// This endpoint requires authentication and the user must be the project owner
+// This endpoint requires authentication and write access to this project
 func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 	// Get the user ID from the context (set by the auth middleware)
 	userID, exists := c.Get("user_id")
@@ -291,12 +291,6 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 	projectID, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid project ID"})
-		return
-	}
-
-	// Check if the user is the owner of this project
-	if !h.isProjectOwner(projectID, userID.(int64)) {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Only project owners can update projects"})
 		return
 	}
 
@@ -335,13 +329,16 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 		return
 	}
 
-	// Add the updated_at timestamp and project ID to the query
+	// Check the current grant in the UPDATE itself so a downgrade or
+	// revocation takes effect even if the editor already opened the project.
 	updates = append(updates, "updated_at = CURRENT_TIMESTAMP")
-	args = append(args, projectID)
-
-	// Execute the update query
-	query := "UPDATE projects SET " + strings.Join(updates, ", ") + " WHERE id = ?"
-	_, err = h.db.Exec(query, args...)
+	args = append(args, projectID, userID, userID)
+	query := "UPDATE projects SET " + strings.Join(updates, ", ") + `
+		WHERE id = ? AND (owner_id = ? OR EXISTS (
+			SELECT 1 FROM project_users
+			WHERE project_id = projects.id AND user_id = ? AND permission_level = 'write'
+		))`
+	result, err := h.db.Exec(query, args...)
 	if err != nil {
 		// Check if the error is due to a duplicate project name for this user
 		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
@@ -349,6 +346,16 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 			return
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update project"})
+		return
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check project update"})
+		return
+	}
+	if rows == 0 {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Project write access required"})
 		return
 	}
 

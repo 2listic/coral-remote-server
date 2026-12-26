@@ -152,11 +152,12 @@ Authorization: Bearer <your-jwt-token>
 
 - `GET /api/projects/:id` - Get a specific project
 
-- `PUT /api/projects/:id` - Update a project (owner only)
+- `PUT /api/projects/:id` - Update the name, description or graph (owner or user with write access)
   ```json
   {
     "name": "Updated Project Name",
-    "description": "Updated description"
+    "description": "Updated description",
+    "graph": { "nodes": [], "edges": [] }
   }
   ```
 
