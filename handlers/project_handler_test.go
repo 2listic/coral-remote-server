@@ -96,3 +96,66 @@ func TestProjectWriteGrant(t *testing.T) {
 	request(owner, "PUT", "1", `{"description":"Owner edit"}`, 200)
 	request(owner, "DELETE", "1", "", 200)
 }
+
+func TestProjectListExcludesGraph(t *testing.T) {
+	db, err := database.NewDB(filepath.Join(t.TempDir(), "projects.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	_, err = db.Exec(`
+		INSERT INTO users (id, username, email, password_hash) VALUES
+			(1, 'owner', 'owner@example.test', ''),
+			(2, 'editor', 'editor@example.test', '');
+		INSERT INTO projects (id, owner_id, name, description, graph) VALUES
+			(1, 1, 'Shared project', 'Project description', '{"nodes":[1]}'),
+			(2, 2, 'Owned project', '', '{"nodes":[2]}');
+		INSERT INTO project_users (project_id, user_id, permission_level) VALUES
+			(1, 2, 'write');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	projects := NewProjectHandler(db)
+	router := gin.New()
+	router.Use(func(c *gin.Context) { c.Set("user_id", int64(2)) })
+	router.GET("/projects", projects.GetProjects)
+	router.GET("/projects/:id", projects.GetProject)
+	request := func(path string, value any) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != 200 {
+			t.Fatalf("GET %s: got %d: %s", path, w.Code, w.Body)
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var summaries []map[string]json.RawMessage
+	request("/projects", &summaries)
+	if len(summaries) != 2 {
+		t.Fatalf("expected one owned and one shared project, got %v", summaries)
+	}
+	if _, found := summaries[0]["graph"]; found {
+		t.Fatalf("list response contains a graph key: %s", summaries[0]["graph"])
+	}
+	if _, found := summaries[1]["graph"]; found {
+		t.Fatalf("list response contains a graph key: %s", summaries[1]["graph"])
+	}
+	for _, summary := range summaries {
+		if string(summary["id"]) == "1" &&
+			(string(summary["description"]) != `"Project description"` ||
+				!strings.Contains(string(summary["owner"]), `"username":"owner"`) ||
+				!strings.Contains(string(summary["shared_users"]), `"permission_level":"write"`)) {
+			t.Fatalf("shared project lost metadata: %v", summary)
+		}
+	}
+
+	var detail models.ProjectResponse
+	request("/projects/1", &detail)
+	if string(detail.Graph) != `{"nodes":[1]}` {
+		t.Fatalf("detail response lost the graph: %s", detail.Graph)
+	}
+}

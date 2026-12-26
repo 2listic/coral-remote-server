@@ -22,7 +22,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Get all projects owned by or shared with the authenticated user, including shared users",
+                "description": "Get project metadata owned by or shared with the authenticated user, including shared users. Use GET /projects/{id} for graph data.",
                 "consumes": [
                     "application/json"
                 ],
@@ -39,7 +39,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.ProjectResponse"
+                                "$ref": "#/definitions/models.ProjectSummaryResponse"
                             }
                         }
                     },
@@ -1227,6 +1227,38 @@ const docTemplate = `{
                         "edges": "[]",
                         "nodes": "[]"
                     }
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "owner": {
+                    "$ref": "#/definitions/models.UserResponse"
+                },
+                "owner_id": {
+                    "type": "integer"
+                },
+                "shared_users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/models.ProjectUserResponse"
+                    }
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "models.ProjectSummaryResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
                 },
                 "id": {
                     "type": "integer"
