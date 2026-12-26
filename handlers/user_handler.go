@@ -52,9 +52,9 @@ type LoginResponse struct {
 // @Produce json
 // @Param request body RegisterRequest true "User registration request"
 // @Success 201 {object} LoginResponse
-// @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 409 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /users/register [post]
 // POST /api/users/register
 func (h *UserHandler) Register(c *gin.Context) {
@@ -129,8 +129,8 @@ func (h *UserHandler) Register(c *gin.Context) {
 // @Produce json
 // @Param request body LoginRequest true "User login request"
 // @Success 200 {object} LoginResponse
-// @Failure 401 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /users/login [post]
 // POST /api/users/login
 func (h *UserHandler) Login(c *gin.Context) {
@@ -185,9 +185,9 @@ func (h *UserHandler) Login(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Success 200 {object} models.UserResponse
-// @Failure 401 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /users/profile [get]
 // GET /api/users/profile
 // This endpoint requires authentication
@@ -227,10 +227,10 @@ func (h *UserHandler) GetProfile(c *gin.Context) {
 // @Security BearerAuth
 // @Param request body map[string]string true "Profile update request"
 // @Success 200 {object} models.UserResponse
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 409 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /users/profile [put]
 // PUT /api/users/profile
 // This endpoint requires authentication
