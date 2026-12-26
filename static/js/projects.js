@@ -320,21 +320,14 @@ function confirmDeleteProject(project) {
     );
 }
 
-// Search projects on dashboard
-function searchProjects(searchTerm) {
-    const projectCards = document.querySelectorAll('.project-card');
-    
-    projectCards.forEach(card => {
-        const title = card.querySelector('.project-title').textContent.toLowerCase();
-        const description = card.querySelector('.project-description').textContent.toLowerCase();
-        const owner = card.querySelector('.project-owner').textContent.toLowerCase();
-        
-        if (title.includes(searchTerm) || description.includes(searchTerm) || owner.includes(searchTerm)) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
-        }
-    });
+// Match the complete project data, not the truncated text of a rendered card.
+function filterProjects(projects, searchTerm) {
+    const query = searchTerm.trim().toLowerCase();
+    if (!query) return projects;
+    return projects.filter(project =>
+        [project.name, project.description, project.owner?.username]
+            .some(value => value?.toLowerCase().includes(query))
+    );
 }
 
 // Export functions for global use
@@ -350,4 +343,3 @@ window.handleCreateProject = handleCreateProject;
 window.showEditProjectModal = showEditProjectModal;
 window.handleUpdateProject = handleUpdateProject;
 window.confirmDeleteProject = confirmDeleteProject;
-window.searchProjects = searchProjects;
