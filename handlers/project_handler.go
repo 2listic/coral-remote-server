@@ -49,10 +49,10 @@ type UpdateProjectRequest struct {
 // @Security BearerAuth
 // @Param request body CreateProjectRequest true "Project creation request"
 // @Success 201 {object} models.ProjectResponse
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 409 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects [post]
 // POST /api/projects
 // This endpoint requires authentication
@@ -125,8 +125,8 @@ func (h *ProjectHandler) CreateProject(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Success 200 {array} models.ProjectSummaryResponse
-// @Failure 401 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects [get]
 // GET /api/projects
 // This endpoint requires authentication and returns projects owned by the user
@@ -206,11 +206,11 @@ func (h *ProjectHandler) GetProjects(c *gin.Context) {
 // @Security BearerAuth
 // @Param id path int true "Project ID"
 // @Success 200 {object} models.ProjectResponse
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id} [get]
 // GET /api/projects/:id
 // This endpoint requires authentication and the user must have access to the project
@@ -271,11 +271,11 @@ func (h *ProjectHandler) GetProject(c *gin.Context) {
 // @Param id path int true "Project ID"
 // @Param request body UpdateProjectRequest true "Project update request"
 // @Success 200 {object} models.ProjectResponse
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 409 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id} [put]
 // PUT /api/projects/:id
 // This endpoint requires authentication and write access to this project
@@ -378,12 +378,12 @@ func (h *ProjectHandler) UpdateProject(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Param id path int true "Project ID"
-// @Success 200 {object} map[string]string
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} models.MessageResponse "Project deleted successfully"
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id} [delete]
 // DELETE /api/projects/:id
 // This endpoint requires authentication and the user must be the project owner
@@ -429,7 +429,7 @@ func (h *ProjectHandler) DeleteProject(c *gin.Context) {
 	}
 
 	// Return success response
-	c.JSON(http.StatusOK, gin.H{"message": "Project deleted successfully"})
+	c.JSON(http.StatusOK, models.MessageResponse{Message: "Project deleted successfully"})
 }
 
 // Helper methods

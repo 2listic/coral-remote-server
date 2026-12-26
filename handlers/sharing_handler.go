@@ -44,13 +44,13 @@ type UpdatePermissionRequest struct {
 // @Security BearerAuth
 // @Param id path int true "Project ID"
 // @Param request body ShareProjectRequest true "Share project request"
-// @Success 201 {object} map[string]interface{}
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 201 {object} models.ProjectSharingResponse "Project shared successfully"
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 409 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id}/share [post]
 // POST /api/projects/:id/share
 // This endpoint requires authentication and the user must be the project owner
@@ -127,9 +127,9 @@ func (h *SharingHandler) ShareProject(c *gin.Context) {
 	}
 
 	// Return success response
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "Project shared successfully",
-		"user":    response,
+	c.JSON(http.StatusCreated, models.ProjectSharingResponse{
+		Message: "Project shared successfully",
+		User:    response,
 	})
 }
 
@@ -143,12 +143,12 @@ func (h *SharingHandler) ShareProject(c *gin.Context) {
 // @Param id path int true "Project ID"
 // @Param userId path int true "User ID"
 // @Param request body UpdatePermissionRequest true "Update permission request"
-// @Success 200 {object} map[string]interface{}
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} models.ProjectSharingResponse "Permission updated successfully"
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id}/share/{userId} [put]
 // PUT /api/projects/:id/share/:userId
 // This endpoint requires authentication and the user must be the project owner
@@ -233,9 +233,9 @@ func (h *SharingHandler) UpdateProjectPermission(c *gin.Context) {
 	}
 
 	// Return success response
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Permission updated successfully",
-		"user":    response,
+	c.JSON(http.StatusOK, models.ProjectSharingResponse{
+		Message: "Permission updated successfully",
+		User:    response,
 	})
 }
 
@@ -248,12 +248,12 @@ func (h *SharingHandler) UpdateProjectPermission(c *gin.Context) {
 // @Security BearerAuth
 // @Param id path int true "Project ID"
 // @Param userId path int true "User ID"
-// @Success 200 {object} map[string]string
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} models.MessageResponse "Project unshared successfully"
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 404 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id}/share/{userId} [delete]
 // DELETE /api/projects/:id/share/:userId
 // This endpoint requires authentication and the user must be the project owner
@@ -306,7 +306,7 @@ func (h *SharingHandler) UnshareProject(c *gin.Context) {
 	}
 
 	// Return success response
-	c.JSON(http.StatusOK, gin.H{"message": "Project unshared successfully"})
+	c.JSON(http.StatusOK, models.MessageResponse{Message: "Project unshared successfully"})
 }
 
 // GetProjectShares handles getting all users with access to a project
@@ -317,11 +317,11 @@ func (h *SharingHandler) UnshareProject(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Param id path int true "Project ID"
-// @Success 200 {object} map[string]interface{}
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 403 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} models.ProjectSharesResponse
+// @Failure 400 {object} models.ErrorResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 403 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /projects/{id}/shares [get]
 // GET /api/projects/:id/shares
 // This endpoint requires authentication and the user must have access to the project
@@ -354,9 +354,9 @@ func (h *SharingHandler) GetProjectShares(c *gin.Context) {
 	}
 
 	// Return the list of shared users
-	c.JSON(http.StatusOK, gin.H{
-		"project_id":   projectID,
-		"shared_users": sharedUsers,
+	c.JSON(http.StatusOK, models.ProjectSharesResponse{
+		ProjectID:   projectID,
+		SharedUsers: sharedUsers,
 	})
 }
 
@@ -368,9 +368,9 @@ func (h *SharingHandler) GetProjectShares(c *gin.Context) {
 // @Produce json
 // @Security BearerAuth
 // @Param q query string false "Search query (optional)"
-// @Success 200 {object} map[string]interface{}
-// @Failure 401 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} models.UserSearchResponse
+// @Failure 401 {object} models.ErrorResponse
+// @Failure 500 {object} models.ErrorResponse
 // @Router /users/search [get]
 // GET /api/users/search?q=query
 // This endpoint requires authentication
@@ -430,9 +430,9 @@ func (h *SharingHandler) SearchUsers(c *gin.Context) {
 	}
 
 	// Return the search results
-	c.JSON(http.StatusOK, gin.H{
-		"query": query,
-		"users": users,
+	c.JSON(http.StatusOK, models.UserSearchResponse{
+		Query: query,
+		Users: users,
 	})
 }
 
